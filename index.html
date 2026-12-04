@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>assist.id - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0d47a1;
+            --secondary-blue: #1565c0;
+            --light-blue: #1e88e5;
+            --accent-color: #42a5f5;
+            --dark-background: #002c4b;
+            --content-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --table-header-bg: #f8f9fa;
+            --success-bg: #e8f5e9;
+            --success-text: #2e7d32;
+            --danger-bg: #fdecea;
+            --danger-text: #c62828;
+            --warning-bg: #fff8e1;
+            --warning-text: #f9a825;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-background);
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-header {
+            background: linear-gradient(90deg, var(--dark-background) 0%, #003f6f 100%);
+            padding: 20px 0;
+            color: white;
+        }
+
+        .main-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-nav {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        .main-nav a {
+            color: #e0e0e0;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .main-nav a:hover, .main-nav a.active {
+            color: white;
+            font-weight: 600;
+        }
+        
+        .header-info {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        main {
+            padding: 40px 0;
+        }
+        
+        .content-panel {
+            background-color: var(--content-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        /* Hide sections by default */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        .search-container {
+            margin-bottom: 40px;
+        }
+        
+        .search-container h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-box input {
+            flex-grow: 1;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .search-box button, .form-actions button {
+            padding: 15px 30px;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .search-box button:hover, .form-actions button:hover {
+            background-color: var(--secondary-blue);
+        }
+        
+        .stats-header, .table-header, .management-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .stats-header h3, .table-header h2, .management-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .year-selector {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 16px;
+        }
+
+        .total-summary {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .total-item {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .total-item.total-all {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+        }
+
+        .total-count {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary-blue);
+        }
+
+        .total-item.total-all .total-count {
+            color: white;
+        }
+
+        .total-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .total-item.total-all .total-label {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .chart-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .chart-area h4 {
+             font-size: 18px;
+             font-weight: 600;
+             border-bottom: 2px solid var(--border-color);
+             padding-bottom: 10px;
+        }
+
+        .summary-data {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-item {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        .summary-item .count {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .summary-item .category {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+        
+        .chart-container {
+            height: 300px; /* Give a fixed height to charts */
+        }
+
+        /* Product Table Styles */
+        .table-filters {
+            display: flex;
+            gap: 10px;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background-color: transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .product-table th, .product-table td {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            white-space: nowrap;
+        }
+        
+        .product-table td.actions-cell {
+            white-space: nowrap;
+        }
+
+        .product-table thead th {
+            background-color: var(--table-header-bg);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .product-table tbody tr:nth-of-type(even) {
+            background-color: #f8f9fa;
+        }
+
+        .product-table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            margin-right: 5px;
+            font-size: 12px;
+        }
+        .edit-btn { background-color: var(--warning-text); }
+        .edit-btn:hover { background-color: #f59c00; }
+        .delete-btn { background-color: var(--danger-text); }
+        .delete-btn:hover { background-color: #b71c1c; }
+
+
+        /* Management Form Styles */
+        .management-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-actions {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+        
+        .obat-specific, .alkes-specific {
+            display: none; /* Hide specific fields by default */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container">
+            <div class="logo-nav">
+                <div class="logo">
+                    <span>assist.id</span>
+                </div>
+                <nav class="main-nav">
+                    <a data-target="dashboard-view" class="active">Home</a>
+                    <a data-target="product-table-view">Produk</a>
+                    <a data-target="management-view">Manajemen Produk</a>
+                </nav>
+            </div>
+            <div class="header-info">
+                <div style="margin-bottom: 5px;">
+                    <span id="admin-name" style="font-weight: 600;"></span>
+                </div>
+                <div id="current-date-time" style="margin-bottom: 5px;"></div>
+                <div>
+                    <button id="logout-btn" style="padding: 5px 15px; background-color: #c62828; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="content-panel">
+                <!-- Dashboard Section -->
+                <section id="dashboard-view" class="page-section active">
+                    <div class="stats-container">
+                        <div class="stats-header">
+                            <h3>Jumlah Produk teregistrasi yang masih berlaku</h3>
+                            <select class="year-selector">
+                                <option>2025</option>
+                                <option selected>2024</option>
+                                <option>2023</option>
+                                <option>2022</option>
+                                <option>2021</option>
+                                <option>2020</option>
+                            </select>
+                        </div>
+                        <div class="total-summary">
+                            <div class="total-item">
+                                <div class="total-count" id="totalObat">0</div>
+                                <div class="total-label">Total Obat</div>
+                            </div>
+                            <div class="total-item">
+                                <div class="total-count" id="totalAlkes">0</div>
+                                <div class="total-label">Total Alkes</div>
+                            </div>
+                            <div class="total-item total-all">
+                                <div class="total-count" id="totalAll">0</div>
+                                <div class="total-label">Total Keseluruhan</div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 40px;">
+                            <div class="chart-area" id="obat-chart-area">
+                                <h4>Data Registrasi Obat</h4>
+                                <div class="summary-data" id="summaryDataObat"></div>
+                                <div class="chart-container" style="height: 350px;">
+                                    <canvas id="monthlyObatChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="chart-area" id="alkes-chart-area">
+                                <h4>Data Registrasi Alat Kesehatan</h4>
+                                <div class="summary-data" id="summaryDataAlkes"></div>
+                                <div class="chart-container" style="height: 350px;">
+                                    <canvas id="monthlyAlkesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Product Table Section -->
+                <section id="product-table-view" class="page-section">
+                    <div class="table-header">
+                        <h2>Data Produk</h2>
+                        <div class="table-filters">
+                             <button class="filter-btn active" data-type="all">Semua Produk</button>
+                             <button class="filter-btn" data-type="obat">Data Obat</button>
+                             <button class="filter-btn" data-type="alkes">Data Alat Kesehatan</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="product-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Produk</th>
+                                    <th>Tipe</th>
+                                    <th>Nomor Registrasi</th>
+                                    <th>Produsen</th>
+                                    <th>Status</th>
+                                    <th>Tgl Registrasi</th>
+                                    <th>Kategori/Bentuk</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="product-table-body">
+                                <!-- Data rows will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- Management Section -->
+                <section id="management-view" class="page-section">
+                    <div class="management-header">
+                        <h2 id="management-form-title">Tambah Produk Baru</h2>
+                    </div>
+                    <form id="product-form" class="management-form">
+                        <input type="hidden" id="product-id" name="id">
+                        <div class="form-group full-width">
+                            <label for="product-type">Tipe Produk</label>
+                            <select id="product-type" name="type" required>
+                                <option value="">-- Pilih Tipe --</option>
+                                <option value="obat">Obat</option>
+                                <option value="alkes">Alat Kesehatan</option>
+                            </select>
+                        </div>
+
+                        <!-- Common Fields -->
+                        <div class="form-group">
+                            <label for="product-name">Nama Produk</label>
+                            <input type="text" id="product-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-reg-number">Nomor Registrasi</label>
+                            <input type="text" id="product-reg-number" name="registration_number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-manufacturer">Produsen</label>
+                            <input type="text" id="product-manufacturer" name="manufacturer">
+                        </div>
+                        <div class="form-group">
+                             <label for="product-status">Status</label>
+                             <select id="product-status" name="status">
+                                 <option value="Aktif">Aktif</option>
+                                 <option value="Tidak Aktif">Tidak Aktif</option>
+                             </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-reg-date">Tanggal Registrasi/Terbit</label>
+                            <input type="date" id="product-reg-date" name="registration_date">
+                        </div>
+
+                        <!-- Obat Specific Fields -->
+                        <div class="form-group obat-specific">
+                            <label for="obat-category">Bentuk Sediaan</label>
+                            <input type="text" id="obat-category" name="category_obat">
+                        </div>
+                         <div class="form-group obat-specific">
+                            <label for="obat-packaging">Kemasan</label>
+                            <input type="text" id="obat-packaging" name="packaging">
+                        </div>
+                        <div class="form-group obat-specific">
+                            <label for="obat-expiry">Tanggal Expired</label>
+                            <input type="date" id="obat-expiry" name="expiry_date">
+                        </div>
+
+                        <!-- Alkes Specific Fields -->
+                         <div class="form-group alkes-specific">
+                            <label for="alkes-category">Kategori</label>
+                            <input type="text" id="alkes-category" name="category_alkes">
+                        </div>
+                        <div class="form-group alkes-specific">
+                            <label for="alkes-country">Negara Asal</label>
+                            <input type="text" id="alkes-country" name="country_of_origin">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="form-submit-button">Simpan Produk</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const API_URL = '/api';
+            let monthlyObatChart, monthlyAlkesChart;
+            const productTableCache = {};
+            let isEditMode = false;
+
+            const navLinks = document.querySelectorAll('.main-nav a[data-target]');
+            const pageSections = document.querySelectorAll('.page-section');
+            const yearSelector = document.querySelector('.year-selector');
+            const productTableBody = document.getElementById('product-table-body');
+            const productForm = document.getElementById('product-form');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            // Check authentication on load
+            async function checkAuth() {
+                try {
+                    const response = await fetch(`${API_URL}/auth/check`, {
+                        credentials: 'include'
+                    });
+                    const data = await response.json();
+                    if (!data.authenticated) {
+                        window.location.href = '/login.html';
+                    } else {
+                        // Display admin name
+                        document.getElementById('admin-name').textContent = `Admin: ${data.admin.fullName || data.admin.email}`;
+                    }
+                } catch (err) {
+                    console.error('Auth check failed:', err);
+                    window.location.href = '/login.html';
+                }
+            }
+
+            // Logout functionality
+            logoutBtn.addEventListener('click', async () => {
+                if (confirm('Apakah Anda yakin ingin logout?')) {
+                    try {
+                        const response = await fetch(`${API_URL}/auth/logout`, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+                        if (response.ok) {
+                            window.location.href = '/login.html';
+                        }
+                    } catch (err) {
+                        console.error('Logout failed:', err);
+                        alert('Gagal logout. Silakan coba lagi.');
+                    }
+                }
+            });
+
+            checkAuth();
+            function navigateTo(targetId) {
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                const activeLink = document.querySelector(`.main-nav a[data-target="${targetId}"]`);
+                if (activeLink) activeLink.classList.add('active');
+
+                pageSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+
+                if (targetId === 'dashboard-view') setupDashboardView();
+                else if (targetId === 'product-table-view') setupProductTableView();
+                else if (targetId === 'management-view') setupManagementView();
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('data-target');
+                    navigateTo(targetId);
+                });
+            });
+
+            function updateDateTime() {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                document.getElementById('current-date-time').textContent = now.toLocaleDateString('id-ID', options);
+            }
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            async function fetchData(endpoint, options = {}) {
+                try {
+                    // Ensure credentials are always included
+                    options.credentials = 'include';
+                    
+                    const response = await fetch(`${API_URL}${endpoint}`, options);
+                    if (response.status === 401) {
+                        // Unauthorized - redirect to login
+                        alert('Sesi Anda telah berakhir. Silakan login kembali.');
+                        window.location.href = '/login.html';
+                        return null;
+                    }
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    if (response.status === 204) return true; // For DELETE requests
+                    return await response.json();
+                } catch (error) {
+                    console.error(`Could not fetch data from ${endpoint}:`, error);
+                    alert(`Gagal memproses permintaan. Pastikan server backend berjalan.`);
+                    return null;
+                }
+            }
+            function setupDashboardView() {
+                yearSelector.addEventListener('change', updateDashboardView);
+                updateDashboardView(); // Initial load
+            }
+
+            function updateDashboardView() {
+                const selectedYear = yearSelector.value;
+                loadDashboardData(selectedYear);
+            }
+
+            async function loadDashboardData(year) {
+                if (!year) return;
+                const data = await fetchData(`/dashboard-data/${year}`);
+                if (!data) return;
+
+                renderDashboardComponent('Obat', data.obat, 'summaryDataObat', 'monthlyObatChart', monthlyObatChart);
+                renderDashboardComponent('Alkes', data.alkes, 'summaryDataAlkes', 'monthlyAlkesChart', monthlyAlkesChart);
+                updateTotalSummary(data);
+            }
+
+            function updateTotalSummary(data) {
+                const obatTotal = Object.values(data.obat.summary || {}).reduce((sum, count) => sum + count, 0);
+                const alkesTotal = Object.values(data.alkes.summary || {}).reduce((sum, count) => sum + count, 0);
+                const grandTotal = obatTotal + alkesTotal;
+                document.getElementById('totalObat').textContent = obatTotal.toLocaleString('id-ID');
+                document.getElementById('totalAlkes').textContent = alkesTotal.toLocaleString('id-ID');
+                document.getElementById('totalAll').textContent = grandTotal.toLocaleString('id-ID');
+            }
+
+            function renderDashboardComponent(type, data, summaryContainerId, chartCanvasId, chartInstance) {
+                const label = type === 'Obat' ? 'Data Registrasi Obat' : 'Data Registrasi Alat Kesehatan';
+                renderSummaryData(data.summary, summaryContainerId, label);
+                if (type === 'Obat') {
+                    monthlyObatChart = renderMonthlyChart(data.chartData, chartCanvasId, monthlyObatChart);
+                } else {
+                    monthlyAlkesChart = renderMonthlyChart(data.chartData, chartCanvasId, monthlyAlkesChart);
+                }
+            }
+
+            function renderSummaryData(summary, containerId, type) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                
+                if(!summary || Object.keys(summary).length === 0) {
+                    container.innerHTML = '<div class="summary-item"><div class="category" style="color: #f9a825;">⚠️ Tidak ada data registrasi untuk tahun yang dipilih. Silakan pilih tahun lain.</div></div>';
+                    return;
+                }
+                
+                // Calculate total
+                const total = Object.values(summary).reduce((sum, count) => sum + count, 0);
+                
+                // Create total display (like in the screenshot)
+                const totalDiv = document.createElement('div');
+                totalDiv.style.cssText = 'border-left: 4px solid #0d47a1; padding-left: 15px; margin-bottom: 20px;';
+                totalDiv.innerHTML = `
+                    <div style="font-size: 32px; font-weight: 700; color: #0d47a1;">${total}</div>
+                    <div style="font-size: 14px; color: #1565c0;">${type}</div>
+                `;
+                container.appendChild(totalDiv);
+            }
+
+            function renderMonthlyChart(chartData, canvasId, chartInstance) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+                
+                if (!chartData || !chartData.datasets || chartData.datasets.length === 0) {
+                    // Show message on canvas
+                    ctx.font = '14px Poppins';
+                    ctx.fillStyle = '#6c757d';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Tidak ada data registrasi untuk tahun ini', ctx.canvas.width / 2, ctx.canvas.height / 2);
+                    return null;
+                }
+                
+                const colorMap = {'Tablet':'#42a5f5','Kaplet':'#ffb74d','Kaplet Salut Selaput':'#ffa726','Suspensi':'#66bb6a','Cair':'#7e57c2','Salep':'#9ccc65','Injeksi':'#d4e157','Sirup':'#ff7043','Kapsul':'#8d6e63','Diagnostik':'#ef5350','Perlengkapan Medis':'#ab47bc','Rehabilitasi':'#26c6da','default':'#bdbdbd'};
+                const datasets = chartData.datasets.map(dataset => ({
+                    ...dataset,
+                    backgroundColor: colorMap[dataset.label] || colorMap.default,
+                    borderColor: '#fff',
+                    borderWidth: 1,
+                }));
+                
+                return new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: chartData.labels, datasets: datasets },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { 
+                            legend: { 
+                                display: true,
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 15,
+                                    padding: 10,
+                                    font: { size: 11 }
+                                }
+                            }
+                        },
+                        scales: { 
+                            x: { stacked: true, grid: { display: false }}, 
+                            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+                        }
+                    }
+                });
+            }
+            function setupProductTableView() {
+                const filterButtons = document.querySelectorAll('.filter-btn');
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        loadAndRenderTable(button.dataset.type);
+                    });
+                });
+                productTableBody.addEventListener('click', handleTableActions);
+                loadAndRenderTable('all');
+            }
+
+            async function loadAndRenderTable(type = 'all') {
+                if (productTableCache[type]) {
+                    renderProductTable(productTableCache[type]);
+                    return;
+                }
+                const endpoint = `/products${type !== 'all' ? `/${type}` : ''}`;
+                const data = await fetchData(endpoint);
+                if (data) {
+                    productTableCache[type] = data;
+                    renderProductTable(data);
+                }
+            }
+
+            function renderProductTable(data) {
+                productTableBody.innerHTML = ''; 
+                if (!data || data.length === 0) {
+                    productTableBody.innerHTML = '<tr><td colspan="9" style="text-align: center;">Tidak ada data untuk ditampilkan.</td></tr>';
+                    return;
+                }
+                const rows = data.map(item => {
+                    const registrationDate = item.registration_date ? item.registration_date.split('T')[0] : 'N/A';
+                    return `
+                        <tr data-id="${item.id}">
+                            <td>${item.custom_id || 'N/A'}</td>
+                            <td>${item.name || 'N/A'}</td>
+                            <td>${item.type || 'N/A'}</td>
+                            <td>${item.registration_number || 'N/A'}</td>
+                            <td>${item.manufacturer || 'N/A'}</td>
+                            <td>${item.status || 'N/A'}</td>
+                            <td>${registrationDate}</td>
+                            <td>${item.category || 'N/A'}</td>
+                            <td class="actions-cell">
+                                <button class="action-btn edit-btn" data-id="${item.id}">Edit</button>
+                                <button class="action-btn delete-btn" data-id="${item.id}">Hapus</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                productTableBody.innerHTML = rows;
+            }
+
+            async function handleTableActions(e) {
+                const target = e.target;
+                const id = target.dataset.id;
+                if (!id) return;
+
+                if (target.classList.contains('delete-btn')) {
+                    if (confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
+                        const success = await fetchData(`/products/${id}`, { method: 'DELETE' });
+                        if (success) {
+                            target.closest('tr').remove();
+                            invalidateCache();
+                            alert('Produk berhasil dihapus.');
+                        }
+                    }
+                } else if (target.classList.contains('edit-btn')) {
+                    const productData = await fetchData(`/products/${id}`);
+                    if (productData) {
+                        navigateTo('management-view');
+                        setupManagementView(productData); // Pass data to setup
+                    }
+                }
+            }
+            
+            function invalidateCache() {
+                Object.keys(productTableCache).forEach(key => delete productTableCache[key]);
+            }
+            function setupManagementView(productData = null) {
+                const formTitle = document.getElementById('management-form-title');
+                const submitButton = document.getElementById('form-submit-button');
+                const typeSelector = document.getElementById('product-type');
+
+                isEditMode = !!productData; // Set mode based on if data is passed
+                
+                formTitle.textContent = isEditMode ? 'Update Produk' : 'Tambah Produk Baru';
+                submitButton.textContent = isEditMode ? 'Update Produk' : 'Simpan Produk';
+                
+                productForm.reset();
+                document.querySelectorAll('.obat-specific, .alkes-specific').forEach(f => f.style.display = 'none');
+                
+                if (isEditMode) {
+                    populateForm(productData);
+                }
+
+                typeSelector.onchange = () => {
+                    const selectedType = typeSelector.value;
+                    document.querySelectorAll('.obat-specific').forEach(f => f.style.display = selectedType === 'obat' ? 'flex' : 'none');
+                    document.querySelectorAll('.alkes-specific').forEach(f => f.style.display = selectedType === 'alkes' ? 'flex' : 'none');
+                };
+                
+                typeSelector.dispatchEvent(new Event('change')); // Trigger visibility change
+            }
+
+            function populateForm(data) {
+                for (const key in data) {
+                    const element = productForm.elements[key];
+                    if (element) {
+                        if (element.type === 'date' && data[key]) {
+                            element.value = data[key].split('T')[0];
+                        } else {
+                            element.value = data[key];
+                        }
+                    }
+                }
+                if(data.type === 'obat') {
+                    productForm.elements.category_obat.value = data.category;
+                } else if (data.type === 'alkes') {
+                    productForm.elements.category_alkes.value = data.category;
+                }
+            }
+            
+            productForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(productForm);
+                const productData = Object.fromEntries(formData.entries());
+
+                const type = productData.type;
+                productData.category = type === 'obat' ? productData.category_obat : productData.category_alkes;
+                delete productData.category_obat;
+                delete productData.category_alkes;
+
+                for (const key in productData) {
+                    if (productData[key] === '') productData[key] = null;
+                }
+
+                let result;
+                if (isEditMode) {
+                    result = await fetchData(`/products/${productData.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(productData) });
+                } else {
+                    result = await fetchData('/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(productData) });
+                }
+
+                if (result) {
+                    alert(`Produk berhasil di${isEditMode ? 'update' : 'tambahkan'}!`);
+                    invalidateCache();
+                    navigateTo('product-table-view');
+                }
+            });
+            navigateTo('dashboard-view');
+        });
+    </script>
+</body>
+</html>
